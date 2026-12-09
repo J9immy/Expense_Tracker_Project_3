@@ -16,4 +16,4 @@ From the project folder in Git Bash:
 
 ## Status
 
-Sprint 1: project structure, pipenv, build.sh, and YAML config are set up. This took me longer than I thought!
+Sprints 1 to 2 complete: the app runs with all Project 2 features (file storage only) on the new multi-tier design. A little longer than I wanted it to be, but it works.

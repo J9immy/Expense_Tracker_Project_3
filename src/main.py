@@ -10,15 +10,14 @@ from argparse import ArgumentParser
 
 import yaml
 
+from expense_tracker.presentation_layer.console_ui import ConsoleUI
 
 def main():
     """Execute main program."""
     args = configure_and_parse_commandline_arguments()
     config = read_config_file(args.configfile)
-    # Sprint 1 check: show that the YAML file was read.
-    print(f"App name: {config['meta']['app_name']}")
-    print(f"Data directory: {config['files']['data_dir']}")
-    print(f"Database settings: {config['database']['connection']}")
+    ui = ConsoleUI(config)
+    ui.start()
 
 
 def read_config_file(config_filename: str) -> dict:
