@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+data/*
+!data/sample_expenses.json
+database/logs/
+.vscode/

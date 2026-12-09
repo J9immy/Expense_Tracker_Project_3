@@ -1,0 +1,16 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+mysql-connector-python = "*"
+pyyaml = "*"
+
+[dev-packages]
+pytest = "*"
+pydocstyle = "*"
+
+[requires]
+python_version = "3.14"
+python_full_version = "3.14.7"

@@ -1,0 +1,26 @@
+# Expense Tracker configuration file.
+# main.py reads this file with PyYAML when the app starts.
+# No password is stored here. The database user is created
+# without a password (see database/db_version_1/create_user.sql).
+
+meta:
+  app_name: Expense Tracker
+  version: v3
+
+files:
+  data_dir: data
+  default_json_filename: expenses.json
+  default_csv_filename: expenses.csv
+
+database:
+  pool:
+    name: expense_tracker_pool
+    size: 5
+    reset_session: true
+  connection:
+    database: expense_tracker
+    user: expense_tracker_user
+    host: localhost
+    # MAMP default port: 3306 on Windows, 8889 on macOS
+    port: 3306
+    
