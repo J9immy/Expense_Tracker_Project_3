@@ -4,10 +4,11 @@
 declare -r SRC_DIR="src"
 declare -r TESTS_DIR="tests"
 declare -r DOCS_DIR="docs"
+declare -r DATABASE_DIR="database"
 declare -r CONFIG_FILE="config/expense_tracker_config.yaml"
 
 # TOOLS: A list of required tools. Edit as required.
-declare -r TOOLS="git python pipenv"
+declare -r TOOLS="git python pipenv mysql"
 
 # Global Variables
 declare _confirm=1
@@ -27,7 +28,7 @@ display_usage() {
 	echo " Usage: "
 	echo "   ./`basename $0` [ no argument | --checktools | --help | "
 	echo "                --install | --runmain | --runtests | "
-	echo "                --docstrings ] "
+	echo "                --docstrings | --createdb | --dropdb | --resetdb ] "
 	echo
 	echo " Examples: "
 	echo "   $0                # Default: --checktools and --help"
@@ -37,6 +38,9 @@ display_usage() {
 	echo "   $0 --runmain      # Run the app with $CONFIG_FILE"
 	echo "   $0 --runtests     # pipenv run pytest $TESTS_DIR/"
 	echo "   $0 --docstrings   # pipenv run pydocstyle $SRC_DIR/"
+	echo "   $0 --createdb     # Create database, user, and tables"
+	echo "   $0 --dropdb       # Drop database and user"
+	echo "   $0 --resetdb      # --dropdb then --createdb"	
 	echo
 }
 
@@ -71,6 +75,18 @@ check_doc_strings() {
 	pipenv run pydocstyle -v $SRC_DIR/
 }
 
+create_database() {
+	pushd $DATABASE_DIR
+	./create_database.sh
+	popd
+}
+
+drop_database() {
+	pushd $DATABASE_DIR
+	./drop_database.sh
+	popd
+}
+
 process_arguments() {
 	case $1 in
 		--help) # Display usage and help screen
@@ -91,6 +107,16 @@ process_arguments() {
 		--docstrings) # Check source files for valid docstrings
 			check_doc_strings
 			;;
+		--createdb) # Create database, user, and tables
+			create_database
+			;;
+		--dropdb) # Drop database and user
+			drop_database
+			;;
+		--resetdb) # Drop then create the database
+			drop_database
+			create_database
+			;;			
 		*)
 			default_action
 	esac

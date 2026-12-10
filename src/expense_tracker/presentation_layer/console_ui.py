@@ -28,6 +28,11 @@ class ConsoleUI():
     _EXPORT_CSV = '6'
     _EXIT = '7'
 
+    # Storage Choice Constants
+    _FILE = '1'
+    _DATABASE = '2'
+    _BOTH = '3'    
+
     def __init__(self, config: dict) -> None:
         """Initialize ConsoleUI object."""
         self._app_name = config['meta']['app_name']
@@ -39,8 +44,8 @@ class ConsoleUI():
         print('\t1. Add Expense')
         print('\t2. Print Expenses')
         print('\t3. Filter Expenses')
-        print('\t4. Save Expenses To File')
-        print('\t5. Open Expense File')
+        print('\t4. Save Expenses (File / Database / Both)')
+        print('\t5. Open Expenses (File / Database)')
         print('\t6. Export Expenses To CSV')
         print('\t7. Exit')
 
@@ -133,12 +138,29 @@ class ConsoleUI():
             print(f'\n\tInvalid entry: {e}')
 
     def save_expenses(self) -> None:
-        """Save expenses to a JSON file."""
-        print('\n\tSave Expenses To File\n')
+        """Save expenses to a file, the database, or both."""
+        print('\n\tSave Expenses\n')
+        # Saving an empty list would erase the expenses already in
+        # the database, so stop here if there is nothing to save.
         if self.app_services.get_expense_count() == 0:
             print('\tThere are no expenses to save.')
             return
-        self.save_to_file()
+
+        print('\t1. File')
+        print('\t2. Database')
+        print('\t3. Both')
+        storage_choice = self.get_first_character('\n\tSave to: ')
+
+        match storage_choice:
+            case self._FILE:
+                self.save_to_file()
+            case self._DATABASE:
+                self.save_to_database()
+            case self._BOTH:
+                self.save_to_file()
+                self.save_to_database()
+            case _:
+                self.print_error_message(storage_choice)
 
     def save_to_file(self) -> None:
         """Save expenses to a JSON file."""
@@ -152,10 +174,29 @@ class ConsoleUI():
         except Exception as e:
             print(f'\n\tProblem saving file: {e}')
 
+    def save_to_database(self) -> None:
+        """Save expenses to the database."""
+        try:
+            database_name = self.app_services.save_to_database()
+            print(f'\n\tSaved {self.app_services.get_expense_count()} '
+                  f'expense(s) to the {database_name}.')
+        except Exception as e:
+            print(f'\n\tProblem saving to database: {e}')            
+
     def open_expenses(self) -> None:
-        """Open a JSON expense file."""
-        print('\n\tOpen Expense File\n')
-        self.open_file()
+        """Open expenses from a file or the database."""
+        print('\n\tOpen Expenses\n')
+        print('\t1. File')
+        print('\t2. Database')
+        storage_choice = self.get_first_character('\n\tOpen from: ')
+
+        match storage_choice:
+            case self._FILE:
+                self.open_file()
+            case self._DATABASE:
+                self.open_database()
+            case _:
+                self.print_error_message(storage_choice)
 
     def open_file(self) -> None:
         """Open a JSON expense file."""
@@ -171,6 +212,15 @@ class ConsoleUI():
             print('\tExpense files are kept in the data directory.')
         except Exception as e:
             print(f'\n\tProblem opening file: {e}')
+
+    def open_database(self) -> None:
+        """Load expenses from the database."""
+        try:
+            # Opening the database replaces the list in memory.
+            count = self.app_services.open_database()
+            print(f'\n\tOpened {count} expense(s) from the database.')
+        except Exception as e:
+            print(f'\n\tProblem opening database: {e}')
 
     def export_expenses(self) -> None:
         """Export expenses to a CSV file."""

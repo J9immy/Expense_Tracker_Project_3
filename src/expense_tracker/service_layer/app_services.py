@@ -12,6 +12,8 @@ from expense_tracker.infrastructure_layer.expense import (Expense,
                                                          validate_date)
 from expense_tracker.persistence_layer.file_persistence_wrapper \
     import FilePersistenceWrapper
+from expense_tracker.persistence_layer.mysql_persistence_wrapper \
+    import MySQLPersistenceWrapper
 
 
 class AppServices():
@@ -27,6 +29,9 @@ class AppServices():
         self._config = config
         self._expenses: List[Expense] = []
         self._file_store = FilePersistenceWrapper(config)
+        # The database is connected the first time it is needed, so
+        # the file features still work when MySQL is not running.
+        self._database_store = None        
 
     ##### Expenses In Memory #####
 
@@ -98,18 +103,37 @@ class AppServices():
         self._file_store.filename = filename
         return self._file_store.save_expenses(self._expenses)
 
+    def save_to_database(self) -> str:
+        """Save expenses to the database and return its name."""
+        return self._get_database_store().save_expenses(self._expenses)
+    
     def open_file(self, filename: str) -> int:
         """Replace the expenses in memory with a JSON file's expenses."""
         self._file_store.filename = filename
         self._expenses = self._file_store.load_expenses()
         return len(self._expenses)
 
+    def open_database(self) -> int:
+        """Replace the expenses in memory with the database's expenses."""
+        self._expenses = self._get_database_store().load_expenses()
+        return len(self._expenses)
+    
     def export_to_csv(self, filename: str) -> str:
         """Export expenses to a CSV file and return the file path."""
         return self._file_store.export_expenses_to_csv(self._expenses,
                                                        filename)
 
     ##### Private Utility Methods #####
+
+    def _get_database_store(self) -> MySQLPersistenceWrapper:
+        """Return the database store, connecting the first time."""
+        if self._database_store is None:
+            try:
+                self._database_store = MySQLPersistenceWrapper(self._config)
+            except Exception as e:
+                raise Exception(f'Cannot connect to the database. Is MAMP '
+                                f'running? ({e})')
+        return self._database_store    
 
     def _filter_by_date_range(self, expense_list: List[Expense],
                               start_date: str, end_date: str) -> List[Expense]:
